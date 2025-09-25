@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>محل الخضراوات</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      line-height: 1.6;
+      color: #333;
+    }
+    .header {
+      background-color: green;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    .header a {
+      color: yellow;
+      text-decoration: none;
+      margin: 0 10px;
+    }
+    .header a:hover {
+      text-decoration: underline;
+    }
+    .cart {
+      margin-right: 20px;
+      font-weight: bold;
+    }
+    .container {
+      width: 80%;
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border: 1px solid #ccc;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #eee;
+    }
+    button {
+      padding: 8px 12px;
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: darkgreen;
+    }
+    .footer {
+      background: #222;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    section { display: none; }
+    section.active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1> محل الخضراوات</h1>
+    <nav>
+      <a href="#" onclick="showPage('home')">الرئيسية</a> |
+      <a href="#" onclick="showPage('products')">المنتجات</a> |
+      <a href="#" onclick="showPage('contact')">تواصل معنا</a> |
+      <a href="#" onclick="showPage('cart')"> سلة التسوق</a>
+      <span class="cart"> سلة التسوق (0)</span>
+    </nav>
+  </header>
+
+  <section id="home" class="container active">
+    <h2>أهلاً وسهلاً</h2>
+    <p>نقدم لكم أجود أنواع الخضراوات الطازجة يوميًا بأسعار مناسبة.</p>
+  </section>
+
+  <section id="products" class="container">
+    <h2>قائمة المنتجات</h2>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>الصورة</th>
+          <th>المنتج</th>
+          <th>السعر (ج.م)</th>
+          <th>إضافة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><img src="images/tomato.jpg" alt="طماطم" width="80"></td>
+          <td>طماطم</td>
+          <td>15</td>
+          <td><button onclick="addToCart('طماطم', 15)">أضف للسلة</button></td>
+        </tr>
+        <tr>
+          <td><img src="images/potato.jpg" alt="بطاطس" width="80"></td>
+          <td>بطاطس</td>
+          <td>12</td>
+          <td><button onclick="addToCart('بطاطس', 12)">أضف للسلة</button></td>
+        </tr>
+        <tr>
+          <td><img src="images/cucumber.jpg" alt="خيار" width="80"></td>
+          <td>خيار</td>
+          <td>10</td>
+          <td><button onclick="addToCart('خيار', 10)">أضف للسلة</button></td>
+        </tr>
+        <tr>
+          <td><img src="images/onion.jpg" alt="بصل" width="80"></td>
+          <td>بصل</td>
+          <td>18</td>
+          <td><button onclick="addToCart('بصل', 18)">أضف للسلة</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="contact" class="container">
+    <h2>تواصل معنا</h2>
+    <form>
+      <label for="name">الاسم:</label>
+      <input type="text" id="name" name="name"><br><br>
+      <label for="email">البريد الإلكتروني:</label>
+      <input type="email" id="email" name="email"><br><br>
+      <label for="message">رسالتك:</label><br>
+      <textarea id="message" rows="4" cols="30"></textarea><br><br>
+      <button type="submit">إرسال</button>
+    </form>
+  </section>
+
+  <section id="cart" class="container">
+    <h2>سلة التسوق</h2>
+    <button onclick="clearCart()">إفراغ السلة</button>
+    <table border="1" id="cartTable">
+      <thead>
+        <tr>
+          <th>المنتج</th>
+          <th>السعر (ج.م)</th>
+          <th>إزالة</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <td><strong>الإجمالي</strong></td>
+          <td id="totalPrice">0</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <footer class="footer">
+    <p>© 2025 محل الخضراوات. جميع الحقوق محفوظة.</p>
+  </footer>
+
+  <script>
+    function getCart() {
+      const cart = localStorage.getItem('cart');
+      return cart ? JSON.parse(cart) : [];
+    }
+    function saveCart(cart) {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+    function addToCart(name, price) {
+      let cart = getCart();
+      cart.push({ name: name, price: price });
+      saveCart(cart);
+      alert(name + " تمت إضافته للسلة!");
+      updateCartCount();
+      loadCart();
+    }
+    function loadCart() {
+      const cartTable = document.getElementById('cartTable');
+      if (!cartTable) return;
+      const tbody = cartTable.querySelector('tbody');
+      tbody.innerHTML = '';
+      let total = 0;
+      let cart = getCart();
+      cart.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.price}</td>
+          <td><button onclick="removeFromCart(${index})">إزالة</button></td>
+        `;
+        tbody.appendChild(tr);
+        total += item.price;
+      });
+      const totalEl = document.getElementById('totalPrice');
+      if (totalEl) totalEl.textContent = total;
+    }
+    function removeFromCart(index) {
+      let cart = getCart();
+      cart.splice(index, 1);
+      saveCart(cart);
+      updateCartCount();
+      loadCart();
+    }
+    function clearCart() {
+      localStorage.removeItem('cart');
+      updateCartCount();
+      loadCart();
+    }
+    function updateCartCount() {
+      let cart = getCart();
+      const cartCountEl = document.querySelector('.cart');
+      if (cartCountEl) {
+        cartCountEl.textContent = " سلة التسوق (" + cart.length + ")";
+      }
+    }
+    function showPage(pageId) {
+      document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+      if (pageId === "cart") loadCart();
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCartCount();
+      loadCart();
+    });
+  </script>
+</body>
+</html>
